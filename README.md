@@ -26,13 +26,13 @@ scraper/
 ### 1. Install dependencies
 ```bash
 pip install -r requirements.txt
-
+```
 ### 2. Prepare input
 
 Add company URLs to:
-
+```bash
 input/batch_urls.xlsx
-
+```
 
 Columns required:
 
@@ -43,14 +43,15 @@ url
 type (static | dynamic)
 
 ### 3. Run
+```bash
 python main.py
-
+```
 ### 4. Output
 
 Results will be generated in:
-
+```bash
 output/contacts.xlsx
-
+```
 Notes
 
 Some websites intentionally hide contact details behind forms.
