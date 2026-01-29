@@ -1,4 +1,5 @@
 from scraper.utils.selenium_driver import get_driver
+from scraper.static.bs4_scraper import scrape_static
 from bs4 import BeautifulSoup
 from scraper.extractors.email_extractor import extract_emails
 from scraper.extractors.phone_extractor import extract_phones
@@ -8,6 +9,7 @@ def scrape_dynamic(site):
     driver = None
 
     try:
+        # --- PRIMARY STRATEGY: SELENIUM ---
         driver = get_driver()
         driver.set_page_load_timeout(20)
         driver.get(site["url"])
@@ -21,29 +23,27 @@ def scrape_dynamic(site):
             "emails": extract_emails(text),
             "phones": extract_phones(text),
             "source": site["url"],
-            "status": "success",
+            "status": "success_dynamic",
             "error": ""
         }
 
-    except TimeoutException as e:
-        return {
-            "company": site["company"],
-            "emails": [],
-            "phones": [],
-            "source": site["url"],
-            "status": "timeout",
-            "error": str(e)
-        }
+    except (TimeoutException, WebDriverException) as e:
+        # --- AUTO-DOWNGRADE TO STATIC ---
+        try:
+            static_result = scrape_static(site)
+            static_result["status"] = "success_static_fallback"
+            static_result["error"] = f"Selenium failed: {str(e)}"
+            return static_result
 
-    except WebDriverException as e:
-        return {
-            "company": site["company"],
-            "emails": [],
-            "phones": [],
-            "source": site["url"],
-            "status": "dns_or_network_error",
-            "error": str(e)
-        }
+        except Exception as fallback_error:
+            return {
+                "company": site["company"],
+                "emails": [],
+                "phones": [],
+                "source": site["url"],
+                "status": "failed_dynamic_and_static",
+                "error": f"Selenium error: {str(e)} | Static error: {str(fallback_error)}"
+            }
 
     except Exception as e:
         return {
@@ -51,7 +51,7 @@ def scrape_dynamic(site):
             "emails": [],
             "phones": [],
             "source": site["url"],
-            "status": "failed",
+            "status": "failed_dynamic",
             "error": str(e)
         }
 

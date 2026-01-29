@@ -1,7 +1,8 @@
 def normalize(records):
-    out = []
+    normalized = []
+
     for r in records:
-        out.append({
+        normalized.append({
             "company": r.get("company"),
             "emails": ", ".join(r.get("emails", [])),
             "phones": ", ".join(r.get("phones", [])),
@@ -9,4 +10,5 @@ def normalize(records):
             "status": r.get("status"),
             "error": r.get("error")
         })
-    return out
+
+    return normalized
